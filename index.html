@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="RelVeda is an Indian train tracking dashboard."
+    />
+    <title>RelVeda | Train tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIINfQzJtYUYQ3hJ9t7AoTtC1t9vN5QcPMA="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="RelVeda home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>Rel<span>Veda</span></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Tracker sections">
+          <a class="nav-link active" href="#map-section">
+            <span class="nav-icon">⌖</span><span>Live map</span>
+          </a>
+          <a class="nav-link" href="#trains-section">
+            <span class="nav-icon">⟟</span><span>My trains</span>
+          </a>
+          <a class="nav-link" href="#alerts-section">
+            <span class="nav-icon">♟</span><span>Alerts</span><b>3</b>
+          </a>
+          <a class="nav-link" href="#stations-section">
+            <span class="nav-icon">⌘</span><span>Stations</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="live-card">
+            <span class="pulse-dot"></span>
+            <div>
+              <strong id="network-label">Demo network</strong>
+              <small id="network-count">5 sample trains</small>
+            </div>
+          </div>
+          <button class="account-button" type="button" aria-label="Open account settings">
+            <span class="avatar">AS</span>
+            <span class="account-copy"><strong>Brahmani</strong><small>Premium member</small></span>
+            <span aria-hidden="true">⋮</span>
+          </button>
+        </div>
+      </aside>
+
+      <main id="top">
+        <header class="topbar">
+          <button class="mobile-menu" type="button" aria-label="Open menu">☰</button>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="train-search"
+              type="search"
+              placeholder="Search train number, name or station"
+              autocomplete="off"
+              aria-label="Search train number, name or station"
+            />
+            <kbd>⌘ K</kbd>
+            <div class="search-results" id="search-results" role="listbox" aria-label="Matching trains"></div>
+          </div>
+          <div class="top-actions">
+            <button class="round-action" id="locate-me" type="button" aria-label="Locate me">◎</button>
+            <button class="round-action" type="button" aria-label="Notifications">♟<i></i></button>
+            <button class="help-button" type="button">Help</button>
+          </div>
+        </header>
+
+        <section class="dashboard" id="map-section" aria-label="Live rail map">
+          <div class="map-panel">
+            <div id="map" aria-label="Map of India showing tracked trains"></div>
+            <div class="map-shade" aria-hidden="true"></div>
+
+            <div class="map-topline">
+              <div class="map-label"><span class="pulse-dot"></span> <span id="feed-mode">DEMO TELEMETRY</span> <span id="last-updated">Sample locations</span></div>
+              <div class="map-filter-group" aria-label="Map filters">
+                <button class="map-filter active" data-filter="all" type="button">All trains</button>
+                <button class="map-filter" data-filter="ontime" type="button">On time</button>
+                <button class="map-filter" data-filter="delayed" type="button">Delayed</button>
+              </div>
+            </div>
+
+            <div class="map-legend" aria-label="Train status legend">
+              <span><i class="legend-dot ontime"></i>On time</span>
+              <span><i class="legend-dot delayed"></i>Delayed</span>
+              <span><i class="legend-dot upcoming"></i>Upcoming</span>
+            </div>
+
+            <div class="zoom-control" aria-label="Map controls">
+              <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+              <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+              <button id="reset-map" type="button" aria-label="Reset map view">⌖</button>
+            </div>
+
+            <article class="train-popover" id="train-popover" aria-live="polite">
+              <button class="popover-close" id="popover-close" type="button" aria-label="Close train details">×</button>
+              <div class="popover-line"><span class="train-type">SF</span><span id="popover-status" class="status-chip ontime">On time</span></div>
+              <h2 id="popover-name">12951 Mumbai Rajdhani</h2>
+              <p id="popover-route">Mumbai Central <span>→</span> New Delhi</p>
+              <div class="journey-progress"><i id="progress-bar"></i></div>
+              <div class="popover-times">
+                <div><small>Last station</small><strong id="popover-last">Kota Jn · 13:56</strong></div>
+                <div><small>Next stop</small><strong id="popover-next">Mathura Jn · 15:42</strong></div>
+              </div>
+              <button class="track-button" id="view-journey" type="button">View live journey <span>→</span></button>
+            </article>
+
+            <div class="map-attribution">© OpenStreetMap contributors</div>
+          </div>
+
+          <aside class="right-rail" aria-label="Train information">
+            <section class="overview-section">
+              <div class="section-heading">
+                <div><p class="eyebrow">Today, 25 July</p><h1>Good afternoon, Brahmani</h1></div>
+                <button class="calendar-button" type="button" aria-label="Select day">▣</button>
+              </div>
+              <div class="stat-cards">
+                <article class="stat-card"><span class="stat-icon green">↗</span><div><strong>4</strong><span>Trains on time</span></div></article>
+                <article class="stat-card"><span class="stat-icon amber">◷</span><div><strong>1</strong><span>Service update</span></div></article>
+              </div>
+            </section>
+
+            <section class="trains-section" id="trains-section">
+              <div class="section-title-row"><h2>My trains</h2><button id="view-all" type="button">View all <span>→</span></button></div>
+              <div class="train-list" id="train-list"></div>
+            </section>
+
+            <section class="alerts-section" id="alerts-section">
+              <div class="section-title-row"><h2>Network alerts</h2><button type="button">See all</button></div>
+              <article class="alert-card">
+                <span class="alert-symbol">!</span>
+                <div><strong>Monsoon watch</strong><p>Light delays reported on Konkan routes.</p></div>
+                <button type="button" aria-label="Dismiss alert">×</button>
+              </article>
+            </section>
+          </aside>
+        </section>
+
+        <section class="bottom-strip" id="stations-section" aria-label="Station service overview">
+          <div class="station-overview"><span class="station-pin">⌖</span><div><strong>Nearby stations</strong><span>See departures and arrivals around you</span></div><button type="button">Explore stations <span>→</span></button></div>
+          <div class="station-pills">
+            <button type="button"><b>NDLS</b><span>New Delhi</span></button>
+            <button type="button"><b>BCT</b><span>Mumbai Central</span></button>
+            <button type="button"><b>SBC</b><span>KSR Bengaluru</span></button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="app.js"></script>
+  </body>
+</html>

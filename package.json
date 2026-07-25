@@ -1,0 +1,9 @@
+{
+  "name": "railvista",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live Indian train tracking interface",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
